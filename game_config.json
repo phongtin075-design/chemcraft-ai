@@ -1,0 +1,92 @@
+{
+  "_comment_vai_tro_file": "VAI TRÒ FILE: game_config.json — Lưu thông số mặc định của trò chơi (tốc độ di chuyển moveSpeed, bán kính thu thập gatherRadius, tọa độ xuất phát playerStart), danh sách 11 điểm tài nguyên hóa chất & mỏ quặng ban đầu (nodes), cấu hình bảng xếp hạng và URL cơ sở dữ liệu Firebase Realtime Database.",
+  "moveSpeed": 310,
+  "gatherRadius": 72,
+  "playerStart": {
+    "x": 690,
+    "y": 560
+  },
+  "nodes": [
+    {
+      "id": "node_ch3cooh_lab",
+      "chemId": "CH3COOH",
+      "x": 840,
+      "y": 440
+    },
+    {
+      "id": "node_c2h5oh_town",
+      "chemId": "C2H5OH",
+      "x": 1164,
+      "y": 566
+    },
+    {
+      "id": "node_ch3cooch3_lab",
+      "chemId": "CH3COOCH3",
+      "x": 1120,
+      "y": 440
+    },
+    {
+      "id": "node_naoh_lab",
+      "chemId": "NaOH",
+      "x": 980,
+      "y": 440
+    },
+    {
+      "id": "node_h2o_town",
+      "chemId": "H2O",
+      "x": 540,
+      "y": 820
+    },
+    {
+      "id": "node_glucose_town",
+      "chemId": "Glucose",
+      "x": 1280,
+      "y": 440
+    },
+    {
+      "id": "node_tollens_lab",
+      "chemId": "Tollens",
+      "x": 760,
+      "y": 620
+    },
+    {
+      "id": "node_br2_town",
+      "chemId": "Br2",
+      "x": 640,
+      "y": 860
+    },
+    {
+      "id": "ore_chatbeo_1",
+      "chemId": "ChatBeo",
+      "x": 460,
+      "y": 660,
+      "isOre": true,
+      "oreHp": 3,
+      "maxOreHp": 3
+    },
+    {
+      "id": "ore_cuoh2_1",
+      "chemId": "CuOH2",
+      "x": 480,
+      "y": 1040,
+      "isOre": true,
+      "oreHp": 3,
+      "maxOreHp": 3
+    },
+    {
+      "id": "ore_chatbeo_2",
+      "chemId": "ChatBeo",
+      "x": 680,
+      "y": 1040,
+      "isOre": true,
+      "oreHp": 3,
+      "maxOreHp": 3
+    }
+  ],
+  "persistent_storage_config": {
+    "leaderboard": {
+      "sort_ascending": false
+    }
+  },
+  "firebaseDbUrl": "https://chemcraft-ai-bb8e7-default-rtdb.asia-southeast1.firebasedatabase.app/"
+}

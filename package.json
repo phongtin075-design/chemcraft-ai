@@ -1,0 +1,10 @@
+{
+  "_comment_vai_tro_file": "VAI TRÒ FILE: package.json — Khai báo cấu hình gói Node.js (tên dự án chemcraft-ai, chế độ ES Module 'type': 'module') và lệnh kiểm thử tự động 'npm test' (node --test tests/core.test.mjs).", 
+  "name": "chemcraft-ai",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs"
+  }
+}

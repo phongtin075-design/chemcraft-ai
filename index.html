@@ -1,0 +1,1005 @@
+<!--
+  =============================================================================
+  VAI TRÒ FILE: index.html (Trang giao diện chính & khung sân chơi 1280×720)
+  - Chứa thẻ <canvas id="game-canvas" width="1280" height="720"> để dựng đồ họa game.
+  - Chứa toàn bộ giao diện lớp phủ (Overlay/Modal HTML): Trang chủ, Đăng nhập/Đăng ký,
+    Trợ lý AI Hóa học, Bảng xếp hạng toàn cầu, Thư viện SGK Hóa 12, Mở Rương kho báu,
+    Quản lý phòng Giáo viên, Vào phòng Học sinh, Bảng điểm phòng & Hướng dẫn người mới.
+  - Tích hợp bàn phím ảo nổi (#virtual-kb) và hàm fitLandscapeStage() tự co giãn/xoay 90°
+    khi chơi trên điện thoại màn hình dọc, sau đó nạp module chính ./game.js.
+  =============================================================================
+-->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chemcraft AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        html, body, button, input, select, textarea {
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', Arial, sans-serif;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0f172a;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        #landscape-stage {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            flex-shrink: 0;
+            transform-origin: center center;
+        }
+        canvas {
+            display: block;
+            width: 1280px;
+            height: 720px;
+            image-rendering: pixelated;
+        }
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.86);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            touch-action: auto;
+        }
+        .overlay.active {
+            display: flex;
+        }
+        .card {
+            background: #1e293b;
+            border: 4px solid #38bdf8;
+            padding: 28px 34px;
+            color: #f8fafc;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+        }
+        .auth-card {
+            width: 540px;
+        }
+        .auth-title {
+            margin: 0 0 6px;
+            font-size: 30px;
+            font-weight: 800;
+            color: #fde047;
+            text-align: center;
+        }
+        .auth-sub {
+            margin: 0 0 20px;
+            font-size: 16px;
+            color: #94a3b8;
+            text-align: center;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            border: 3px solid #334155;
+            background: #0f172a;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: #0284c7;
+            border-color: #e0f2fe;
+            color: #ffffff;
+        }
+        .field {
+            margin-bottom: 14px;
+        }
+        .field label {
+            display: block;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #cbd5e1;
+        }
+        .field input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            font-size: 18px;
+            background: #0f172a;
+            border: 3px solid #475569;
+            color: #ffffff;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .field input:focus {
+            border-color: #38bdf8;
+        }
+        .auth-error {
+            min-height: 22px;
+            font-size: 15px;
+            color: #f87171;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .primary-btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 20px;
+            font-weight: 800;
+            background: #10b981;
+            border: 3px solid #ecfdf5;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        .secondary-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            background: #334155;
+            border: 2px solid #475569;
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+        .home-card {
+            width: 620px;
+            text-align: center;
+            border-color: #fde047;
+            padding: 40px 44px;
+        }
+        .home-title {
+            margin: 0 0 10px;
+            font-size: 42px;
+            font-weight: 900;
+            color: #fde047;
+            letter-spacing: 1px;
+        }
+        .home-sub {
+            margin: 0 0 28px;
+            font-size: 19px;
+            color: #bae6fd;
+            line-height: 1.4;
+        }
+        .play-btn {
+            width: 280px;
+            padding: 18px 24px;
+            font-size: 28px;
+            font-weight: 900;
+            background: #10b981;
+            border: 4px solid #ecfdf5;
+            color: #ffffff;
+            cursor: pointer;
+            letter-spacing: 2px;
+        }
+        .ai-card {
+            width: 920px;
+            height: 580px;
+            display: flex;
+            flex-direction: column;
+            border-color: #a855f7;
+            padding: 20px 24px;
+        }
+        .ai-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .ai-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #e9d5ff;
+            margin: 0;
+        }
+        .close-btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: 800;
+            background: #ef4444;
+            border: 3px solid #fee2e2;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        .ai-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .chip-btn {
+            padding: 8px 12px;
+            font-size: 14px;
+            font-weight: 700;
+            background: #334155;
+            border: 2px solid #7c3aed;
+            color: #f3e8ff;
+            cursor: pointer;
+        }
+        .ai-log {
+            flex: 1;
+            background: #0f172a;
+            border: 3px solid #334155;
+            padding: 14px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .ai-msg {
+            padding: 10px 14px;
+            font-size: 16px;
+            line-height: 1.45;
+            max-width: 85%;
+        }
+        .ai-msg.user {
+            align-self: flex-end;
+            background: #0284c7;
+            color: #ffffff;
+        }
+        .ai-msg.bot {
+            align-self: flex-start;
+            background: #334155;
+            color: #f8fafc;
+            border-left: 4px solid #a855f7;
+        }
+        .ai-source-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+            letter-spacing: 0.2px;
+        }
+        .ai-source-badge.online {
+            background: rgba(14, 165, 233, 0.22);
+            border: 1px solid #38bdf8;
+            color: #bae6fd;
+        }
+        .ai-source-badge.offline {
+            background: rgba(20, 184, 166, 0.22);
+            border: 1px solid #2dd4bf;
+            color: #99f6e4;
+        }
+        .ai-input-row {
+            display: flex;
+            gap: 10px;
+        }
+        .ai-input-row input {
+            flex: 1;
+            padding: 12px 14px;
+            font-size: 17px;
+            background: #0f172a;
+            border: 3px solid #475569;
+            color: #ffffff;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .ai-send-btn {
+            padding: 12px 24px;
+            font-size: 18px;
+            font-weight: 800;
+            background: #7c3aed;
+            border: 3px solid #ede9fe;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 15px;
+            color: #fde047;
+            font-weight: 700;
+        }
+        .check-row input {
+            width: 20px;
+            height: 20px;
+        }
+        .lb-card {
+            width: 960px;
+            height: 590px;
+            display: flex;
+            flex-direction: column;
+            border-color: #f59e0b;
+            padding: 20px 24px;
+        }
+        .lb-list {
+            flex: 1;
+            background: #0f172a;
+            border: 3px solid #334155;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .lb-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #1e293b;
+            border: 2px solid #334155;
+            padding: 10px 14px;
+            font-size: 15px;
+        }
+        .lb-row.admin-row {
+            border-color: #f59e0b;
+        }
+        .lb-main {
+            flex: 1;
+        }
+        .lb-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .mini-btn {
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 2px solid #475569;
+            background: #334155;
+            color: #ffffff;
+            cursor: pointer;
+        }
+        .mini-btn.warn { background: #dc2626; border-color: #fee2e2; }
+        .mini-btn.ok { background: #10b981; border-color: #ecfdf5; }
+        .mini-btn.eval { background: #7c3aed; border-color: #ede9fe; }
+        .eval-bar {
+            display: none;
+            gap: 8px;
+            align-items: center;
+            margin-top: 10px;
+            background: #0f172a;
+            border: 2px solid #a855f7;
+            padding: 10px;
+        }
+        .eval-bar.active {
+            display: flex;
+        }
+        .eval-bar select, .eval-bar input {
+            padding: 8px 10px;
+            font-size: 14px;
+            background: #1e293b;
+            border: 2px solid #475569;
+            color: #ffffff;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .eval-bar input { flex: 1; }
+        /* bàn phím ảo dạng ngang nổi */
+        #virtual-kb {
+            display: none;
+            position: absolute;
+            left: 90px;
+            right: 90px;
+            bottom: 12px;
+            max-height: 68%;
+            box-sizing: border-box;
+            overflow-y: auto;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.97);
+            border: 3px solid #38bdf8;
+            padding: 10px 12px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.78);
+            flex-direction: column;
+            gap: 6px;
+        }
+        #virtual-kb.active {
+            display: flex;
+        }
+        .vkb-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 4px 8px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        #vkb-preview {
+            font-size: 16px;
+            font-weight: 700;
+            font-family: monospace;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+        #vkb-keys {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .vkb-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+        .vkb-key {
+            flex: 1;
+            min-width: 0;
+            height: 44px;
+            background: #334155;
+            color: #ffffff;
+            border: 2px solid #475569;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .vkb-key:active {
+            background: #0284c7;
+            border-color: #bae6fd;
+        }
+        @media (max-height: 720px) {
+            #virtual-kb { left: 36px; right: 36px; bottom: 6px; padding: 6px 8px; gap: 4px; }
+            #vkb-keys, .vkb-row { gap: 4px; }
+            .vkb-key { height: 38px; font-size: 16px; padding: 2px 4px; }
+            .vkb-fn { min-width: 0; font-size: 12px; }
+        }
+        .vkb-fn {
+            background: #1e293b;
+            font-size: 14px;
+            min-width: 104px;
+            color: #bae6fd;
+        }
+        .vkb-fn.on {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #e0f2fe;
+        }
+        .vkb-del {
+            background: #7f1d1d;
+            border-color: #fca5a5;
+            color: #fee2e2;
+        }
+        .vkb-space {
+            flex: 3;
+            font-size: 14px;
+        }
+        .vkb-done {
+            background: #10b981;
+            border-color: #ecfdf5;
+            color: #ffffff;
+            min-width: 120px;
+            font-size: 15px;
+        }
+        /* Chủ đề màn hình chính pastel */
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes bubbleRise {
+            0% { transform: translateY(0px) scale(0.8); opacity: 0.9; }
+            100% { transform: translateY(-34px) scale(1.15); opacity: 0; }
+        }
+        @keyframes playPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 0 #059669, 0 12px 28px rgba(16, 185, 129, 0.38); }
+            50% { transform: scale(1.03); box-shadow: 0 8px 0 #059669, 0 16px 36px rgba(16, 185, 129, 0.56); }
+        }
+        #home-screen.pastel-home {
+            background:
+                radial-gradient(circle at 20px 20px, rgba(148, 163, 184, 0.14) 2px, transparent 2px),
+                linear-gradient(135deg, #1a3338 0%, #1e293b 48%, #2c2445 100%);
+            background-size: 36px 36px, 100% 100%;
+            overflow: hidden;
+        }
+        .pastel-card {
+            position: relative;
+            z-index: 10;
+            width: 960px;
+            max-width: 88%;
+            padding: 30px 38px 34px;
+            background: rgba(24, 34, 52, 0.92);
+            border: 4px solid #5eead4;
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(2, 6, 23, 0.55), inset 0 0 0 2px rgba(196, 181, 253, 0.25);
+            text-align: center;
+        }
+        .pastel-logo-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+        .pastel-atom {
+            width: 58px;
+            height: 58px;
+            animation: spinSlow 14s linear infinite;
+            flex-shrink: 0;
+        }
+        .pastel-title {
+            margin: 0;
+            font-size: 46px;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #5eead4 0%, #93c5fd 50%, #d8b4fe 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.85));
+        }
+        .pastel-sub {
+            margin: 0 0 22px;
+            font-size: 17px;
+            color: #cbd5e1;
+            font-weight: 700;
+        }
+        .pastel-btn {
+            border: 3px solid rgba(255, 255, 255, 0.65);
+            border-radius: 20px;
+            color: #ffffff;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, filter 0.14s ease;
+        }
+        .pastel-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            filter: brightness(1.08);
+        }
+        .pastel-btn:active {
+            transform: translateY(2px) scale(0.98);
+        }
+        .pastel-play-main {
+            width: 340px;
+            padding: 16px 20px;
+            font-size: 21px;
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            animation: playPulse 2.4s ease-in-out infinite;
+        }
+        .pastel-btn-2p {
+            width: 300px;
+            padding: 15px 18px;
+            font-size: 19px;
+            background: linear-gradient(180deg, #f97316 0%, #d97706 100%);
+            box-shadow: 0 6px 0 #9a3412, 0 10px 20px rgba(0, 0, 0, 0.28);
+        }
+        .pastel-btn-room {
+            width: 300px;
+            padding: 13px 16px;
+            font-size: 17px;
+            background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+            box-shadow: 0 6px 0 #075985, 0 10px 20px rgba(0, 0, 0, 0.25);
+        }
+        .pastel-btn-board {
+            width: 300px;
+            padding: 13px 16px;
+            font-size: 17px;
+            background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+            box-shadow: 0 6px 0 #581c87, 0 10px 20px rgba(0, 0, 0, 0.25);
+        }
+        .pastel-btn-resume {
+            width: 320px;
+            padding: 15px 18px;
+            font-size: 19px;
+            background: linear-gradient(180deg, #ec4899 0%, #be185d 100%);
+            box-shadow: 0 6px 0 #831843, 0 10px 22px rgba(0, 0, 0, 0.28);
+        }
+        .pastel-deco {
+            position: absolute;
+            pointer-events: none;
+            z-index: 4;
+            animation: floatGentle 4.2s ease-in-out infinite;
+        }
+        .pastel-bubble {
+            animation: bubbleRise 2.6s ease-in infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="landscape-stage">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+        <!-- Trang chủ, màn hình tiêu đề -->
+        <div id="home-screen" class="overlay pastel-home">
+            <button id="home-guide-btn" type="button" class="mini-btn" style="position:absolute;top:18px;left:22px;padding:10px 18px;font-size:14px;background:#1e293b;border:2px solid #5eead4;border-radius:18px;color:#99f6e4;box-shadow:0 4px 12px rgba(0,0,0,0.28);z-index:30;font-weight:700;">❓ Hướng dẫn người mới</button>
+            <button id="home-teacher-btn" type="button" class="mini-btn" style="position:absolute;top:18px;right:22px;padding:10px 18px;font-size:14px;background:#1e293b;border:2px solid #c084fc;border-radius:18px;color:#e9d5ff;box-shadow:0 4px 12px rgba(0,0,0,0.28);z-index:30;font-weight:700;">👩‍🏫 Giáo viên (Tài khoản &amp; Phòng)</button>
+
+            <!-- đồ trang trí phòng thí nghiệm khoa học dễ thương -->
+            <!-- góc trên bên trái: vòng benzen và cấu trúc phân trúc -->
+            <svg class="pastel-deco" style="top:24px;left:34px;width:136px;height:136px;opacity:0.88;" viewBox="0 0 120 120" fill="none">
+                <polygon points="60,16 96,37 96,79 60,100 24,79 24,37" stroke="#8b5cf6" stroke-width="5" fill="rgba(237,233,254,0.65)" />
+                <circle cx="60" cy="58" r="21" stroke="#a78bfa" stroke-width="4" stroke-dasharray="6 4" />
+                <circle cx="60" cy="16" r="7" fill="#f472b6" />
+                <circle cx="96" cy="37" r="7" fill="#38bdf8" />
+                <circle cx="96" cy="79" r="7" fill="#34d399" />
+                <circle cx="60" cy="100" r="7" fill="#fbbf24" />
+                <circle cx="24" cy="79" r="7" fill="#f472b6" />
+                <circle cx="24" cy="37" r="7" fill="#38bdf8" />
+            </svg>
+
+            <!-- góc dưới bên trái: bình erlenmeyer sủi bọt và ống nghiệm -->
+            <svg class="pastel-deco" style="bottom:22px;left:30px;width:155px;height:175px;animation-delay:0.8s;" viewBox="0 0 150 170" fill="none">
+                <!-- ống nghiệm 1 màu vàng) -->
+                <rect x="18" y="42" width="22" height="96" rx="11" fill="#ffffff" stroke="#64748b" stroke-width="4"/>
+                <rect x="22" y="80" width="14" height="54" rx="7" fill="#fde047"/>
+                <!-- bình Erlenmeyer hồng pastel -->
+                <path d="M74 34 L74 68 L44 136 Q40 148 52 148 L120 148 Q132 148 128 136 L98 68 L98 34 Z" fill="rgba(255,255,255,0.88)" stroke="#475569" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M56 106 L116 106 L124 138 Q126 144 118 144 L54 144 Q46 144 48 138 Z" fill="#f9a8d4"/>
+                <rect x="68" y="26" width="36" height="10" rx="5" fill="#93c5fd" stroke="#475569" stroke-width="3"/>
+                <circle class="pastel-bubble" cx="76" cy="120" r="5" fill="#ffffff"/>
+                <circle class="pastel-bubble" cx="94" cy="112" r="4" fill="#ffffff" style="animation-delay:0.9s;"/>
+                <circle class="pastel-bubble" cx="86" cy="96" r="6" fill="#fbcfe8" style="animation-delay:1.5s;"/>
+            </svg>
+
+            <!-- góc dưới bên phải: bình đáy tròn và liên kết phân tử -->
+            <svg class="pastel-deco" style="bottom:24px;right:34px;width:160px;height:170px;animation-delay:1.4s;" viewBox="0 0 160 170" fill="none">
+                <rect x="62" y="28" width="26" height="44" fill="rgba(255,255,255,0.88)" stroke="#475569" stroke-width="4"/>
+                <circle cx="75" cy="108" r="44" fill="rgba(255,255,255,0.88)" stroke="#475569" stroke-width="4"/>
+                <path d="M35 112 A40 40 0 0 0 115 112 Z" fill="#6ee7b7"/>
+                <path d="M46 92 A28 28 0 0 1 64 78" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+                <circle class="pastel-bubble" cx="68" cy="118" r="5" fill="#ffffff"/>
+                <circle class="pastel-bubble" cx="86" cy="110" r="4" fill="#ffffff" style="animation-delay:1.1s;"/>
+                <!-- phân tử nước trôi nổi bên cạnh -->
+                <line x1="128" y1="54" x2="114" y2="38" stroke="#64748b" stroke-width="4"/>
+                <line x1="128" y1="54" x2="144" y2="40" stroke="#64748b" stroke-width="4"/>
+                <circle cx="128" cy="54" r="10" fill="#fb7185" stroke="#ffffff" stroke-width="2"/>
+                <circle cx="114" cy="38" r="7" fill="#bae6fd" stroke="#ffffff" stroke-width="2"/>
+                <circle cx="144" cy="40" r="7" fill="#bae6fd" stroke="#ffffff" stroke-width="2"/>
+            </svg>
+
+            <!-- góc trên bên trái, giữa: ống nghiệm nổi -->
+            <svg class="pastel-deco" style="top:92px;right:68px;width:82px;height:110px;animation-delay:0.4s;" viewBox="0 0 80 110" fill="none">
+                <g transform="rotate(18 40 55)">
+                    <rect x="26" y="14" width="26" height="80" rx="13" fill="rgba(255,255,255,0.9)" stroke="#475569" stroke-width="4"/>
+                    <rect x="30" y="48" width="18" height="42" rx="9" fill="#93c5fd"/>
+                    <circle cx="38" cy="58" r="3" fill="#ffffff"/>
+                    <circle cx="42" cy="42" r="3" fill="#ffffff"/>
+                </g>
+            </svg>
+
+            <div class="pastel-card">
+                <div class="pastel-logo-row">
+                    <svg class="pastel-atom" viewBox="0 0 80 80" fill="none">
+                        <ellipse cx="40" cy="40" rx="32" ry="12" stroke="#38bdf8" stroke-width="4" transform="rotate(30 40 40)"/>
+                        <ellipse cx="40" cy="40" rx="32" ry="12" stroke="#f472b6" stroke-width="4" transform="rotate(-30 40 40)"/>
+                        <ellipse cx="40" cy="40" rx="32" ry="12" stroke="#34d399" stroke-width="4" transform="rotate(90 40 40)"/>
+                        <circle cx="40" cy="40" r="8" fill="#fbbf24" stroke="#ffffff" stroke-width="2"/>
+                    </svg>
+                    <h1 class="pastel-title">CHEMCRAFT AI</h1>
+                </div>
+                <p class="pastel-sub">🧪 Sinh tồn · Pha chế phản ứng · Ôn tập Hóa học Lớp 12</p>
+                <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+                    <button id="home-resume-btn" type="button" class="pastel-btn pastel-btn-resume" style="display:none;">▶ TIẾP TỤC CHƠI</button>
+                    <button id="home-play-btn" type="button" class="pastel-btn pastel-play-main">▶ BẮT ĐẦU CHƠI</button>
+                    <button id="home-2p-btn" type="button" class="pastel-btn pastel-btn-2p">⚔️ 2 NGƯỜI ĐỐI KHÁNG</button>
+                </div>
+                <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+                    <button id="home-student-room-btn" type="button" class="pastel-btn pastel-btn-room">🎓 VÀO PHÒNG HỌC SINH</button>
+                    <button id="home-room-board-btn" type="button" class="pastel-btn pastel-btn-board">📊 BẢNG ĐIỂM PHÒNG</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- màn hình đăng nhập, đăng kí -->
+        <div id="auth-screen" class="overlay" style="background:rgba(2,6,23,0.96);">
+            <div class="card auth-card">
+                <h1 class="auth-title">CHEMCRAFT AI</h1>
+                <p class="auth-sub">Tài khoản học sinh — lưu tiến trình và đồng bộ bảng xếp hạng</p>
+                <div class="tabs">
+                    <button id="auth-tab-login" type="button" class="tab-btn active">Đăng nhập HS</button>
+                    <button id="auth-tab-register" type="button" class="tab-btn">Tạo tài khoản HS</button>
+                </div>
+                <form id="auth-form">
+                    <div class="field">
+                        <label for="auth-nickname">Nickname học sinh</label>
+                        <input id="auth-nickname" type="text" placeholder="Ví dụ: minh_hoa10" autocomplete="off" />
+                    </div>
+                    <div class="field" id="auth-class-field" style="display:none;">
+                        <label for="auth-class">Tên lớp</label>
+                        <input id="auth-class" type="text" placeholder="Ví dụ: 10A1, 11B2, 12A3" maxlength="20" autocomplete="off" />
+                    </div>
+                    <div class="field">
+                        <label for="auth-password">Mật khẩu</label>
+                        <input id="auth-password" type="password" placeholder="Ít nhất 4 ký tự" />
+                    </div>
+                    <div id="auth-error" class="auth-error"></div>
+                    <button id="auth-quick-btn" type="button" class="primary-btn" style="display:none;background:#0284c7;margin-bottom:10px;"></button>
+                    <button id="auth-submit" type="submit" class="primary-btn">VÀO PHÒNG THÍ NGHIỆM</button>
+                    <button id="auth-back-btn" type="button" class="secondary-btn">Quay lại Trang chủ</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- lớp phủ hướng dẫn hóa học AI -->
+        <div id="ai-modal" class="overlay">
+            <div class="card ai-card">
+                <div class="ai-header">
+                    <h2 class="ai-title">🤖 Trợ lý AI Hóa học (THPT 10–12)</h2>
+                    <button id="ai-close-btn" type="button" class="close-btn">ĐÓNG</button>
+                </div>
+                <div class="ai-chips">
+                    <button id="ai-chip-last" type="button" class="chip-btn">Giải thích phản ứng vừa làm</button>
+                    <button id="ai-chip-hint" type="button" class="chip-btn">Gợi ý phản ứng còn thiếu</button>
+                    <button id="ai-chip-review" type="button" class="chip-btn">Ôn nhanh kiến thức Level hiện tại</button>
+                </div>
+                <div id="ai-log" class="ai-log"></div>
+                <form id="ai-form" class="ai-input-row">
+                    <input id="ai-input" type="text" placeholder="Hỏi AI về phương trình, hiện tượng, nhận biết chất..." autocomplete="off" />
+                    <button type="submit" class="ai-send-btn">GỬI</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- bảng xếp hạng toàn cầu -->
+        <div id="leaderboard-modal" class="overlay">
+            <div class="card lb-card">
+                <div class="ai-header">
+                    <h2 id="lb-title" class="ai-title">🌍 Bảng Xếp Hạng</h2>
+                    <button id="lb-close-btn" type="button" class="close-btn">ĐÓNG</button>
+                </div>
+                <div class="ai-input-row" style="margin-bottom:10px;">
+                    <input id="lb-rename-input" type="text" placeholder="Nhập tên nhân vật mới (hiển thị trên BXH)..." autocomplete="off" />
+                    <button id="lb-rename-btn" type="button" class="mini-btn ok" style="padding:10px 16px;font-size:15px;">✏️ ĐỔI TÊN</button>
+                </div>
+                <div id="lb-list" class="lb-list"></div>
+            </div>
+        </div>
+
+        <!-- tài liệu hóa trong trường thpt (Sách Hóa Học 12 - Passwords) -->
+        <div id="library-modal" class="overlay">
+            <div class="card lb-card" style="border-color:#eab308;">
+                <div class="ai-header">
+                    <h2 class="ai-title" style="color:#fde047;">📚 Sách Giáo Khoa Hóa Học 12 (Thư Viện Trường)</h2>
+                    <button id="lib-close-btn" type="button" class="close-btn">ĐÓNG</button>
+                </div>
+                <p style="margin:0 0 10px;color:#bae6fd;font-size:15px;">Hãy đọc kỹ các từ khóa in hoa & công thức bên dưới để làm Password mở Thùng Kho Báu ngoài bản đồ!</p>
+                <div id="lib-pages" class="lb-list" style="gap:12px;"></div>
+            </div>
+        </div>
+
+        <!-- cửa sổ nhập mật khẩu rương kho báu -->
+        <div id="chest-modal" class="overlay">
+            <div class="card auth-card" style="width:620px;border-color:#fde047;">
+                <div class="ai-header">
+                    <h2 class="ai-title" style="color:#fde047;">🔐 Mở Khóa Thùng Kho Báu</h2>
+                    <button id="chest-close-btn" type="button" class="close-btn">ĐÓNG</button>
+                </div>
+                <p id="chest-question" style="font-size:18px;font-weight:700;color:#f8fafc;line-height:1.45;margin:6px 0 8px;"></p>
+                <p id="chest-hint" style="font-size:14px;color:#94a3b8;margin:0 0 14px;"></p>
+                <form id="chest-form">
+                    <div class="field">
+                        <label for="chest-input">Nhập đáp án (Password Hóa học 12)</label>
+                        <input id="chest-input" type="text" placeholder="Ví dụ: CH3COOC2H5, Ag, xanh tím..." autocomplete="off" />
+                    </div>
+                    <div id="chest-error" class="auth-error"></div>
+                    <button id="chest-submit" type="submit" class="primary-btn" style="background:#ca8a04;border-color:#fef08a;">MỞ KHO BÁU</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- cửa sổ tạo và quản lí phòng giáo viên -->
+        <div id="teacher-modal" class="overlay" style="z-index:35;background:rgba(2,6,23,0.96);">
+            <div class="card lb-card" style="width:940px;height:600px;border-color:#fde047;">
+                <div class="ai-header">
+                    <h2 class="ai-title" style="color:#fde047;">👩‍🏫 Giáo Viên: Tài Khoản &amp; Phòng Thi Đua</h2>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <span id="tr-owner-label" style="display:none;font-size:13px;color:#6ee7b7;font-weight:700;"></span>
+                        <button id="tr-logout-btn" type="button" class="mini-btn warn" style="display:none;padding:6px 10px;font-size:12px;">ĐĂNG XUẤT GV</button>
+                        <button id="teacher-close-btn" type="button" class="close-btn">ĐÓNG</button>
+                    </div>
+                </div>
+                <div id="teacher-pin-box" style="max-width:460px;margin:22px auto 0;">
+                    <div class="tabs" style="margin-bottom:14px;">
+                        <button id="t-tab-login" type="button" class="tab-btn active">Đăng nhập Giáo viên</button>
+                        <button id="t-tab-register" type="button" class="tab-btn">Tạo tài khoản GV</button>
+                    </div>
+                    <div class="field">
+                        <label for="t-user-input">Tên đăng nhập Giáo viên</label>
+                        <input id="t-user-input" type="text" placeholder="Ví dụ: co_lan_hoa12" autocomplete="off" style="width:100%;padding:10px 12px;font-size:17px;background:#0f172a;border:3px solid #475569;color:#fff;box-sizing:border-box;" />
+                    </div>
+                    <div class="field">
+                        <label for="t-pass-input">Mật khẩu Giáo viên</label>
+                        <input id="t-pass-input" type="password" placeholder="Ít nhất 4 ký tự" style="width:100%;padding:10px 12px;font-size:17px;background:#0f172a;border:3px solid #475569;color:#fff;box-sizing:border-box;" />
+                    </div>
+                    <div id="teacher-pin-err" class="auth-error"></div>
+                    <button id="teacher-pin-btn" type="button" class="primary-btn">ĐĂNG NHẬP GIÁO VIÊN</button>
+                </div>
+                <div id="teacher-panel" style="display:none;flex:1;flex-direction:column;gap:10px;overflow:hidden;">
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#0f172a;padding:12px;border:2px solid #334155;">
+                        <input id="tr-code" type="text" placeholder="Mã phòng (5-6 ký tự)" style="width:190px;padding:8px 10px;font-size:16px;background:#1e293b;border:2px solid #475569;color:#fff;text-transform:uppercase;" />
+                        <button id="tr-gen-btn" type="button" class="mini-btn">🎲 Tự tạo</button>
+                        <select id="tr-attempts-mode" style="padding:8px;font-size:14px;background:#1e293b;border:2px solid #475569;color:#fff;">
+                            <option value="1">Chỉ thi 1 lần</option>
+                            <option value="multi">Thi nhiều lần (nhập số)</option>
+                            <option value="0">Không giới hạn lượt</option>
+                        </select>
+                        <input id="tr-max-attempts" type="number" min="2" max="99" value="3" style="display:none;width:72px;padding:8px;font-size:14px;background:#1e293b;border:2px solid #475569;color:#fff;" />
+                        <select id="tr-level" aria-label="Level thi đấu" title="Chọn Level thi đấu" style="padding:8px;font-size:14px;background:#1e293b;border:2px solid #475569;color:#fff;">
+                            <option value="1">Level 1 · Ester – Lipid</option>
+                            <option value="2">Level 2 · Xà phòng & Giặt rửa</option>
+                            <option value="3">Level 3 · Carbohydrate</option>
+                            <option value="4">Level 4 · Hợp chất Nitrogen</option>
+                            <option value="5">Level 5 · Polymer</option>
+                        </select>
+                        <select id="tr-score-mode" style="padding:8px;font-size:14px;background:#1e293b;border:2px solid #475569;color:#fff;">
+                            <option value="highest">Điểm cao nhất</option>
+                            <option value="latest">Điểm lần cuối</option>
+                        </select>
+                        <select id="tr-open-mode" style="padding:8px;font-size:14px;background:#1e293b;border:2px solid #475569;color:#fff;">
+                            <option value="open">Đang mở</option>
+                            <option value="locked">Đã khóa</option>
+                        </select>
+                        <button id="tr-create-btn" type="button" class="mini-btn ok" style="padding:9px 14px;font-size:15px;">+ TẠO PHÒNG</button>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#0f172a;padding:6px 10px;border:1px solid #334155;">
+                        <span style="font-size:12px;color:#93c5fd;font-weight:700;">☁️ Firebase RTDB (tuỳ chọn):</span>
+                        <input id="tr-fb-url" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" style="flex:1;min-width:220px;padding:6px 8px;font-size:12px;background:#1e293b;border:1px solid #475569;color:#fff;" />
+                        <button id="tr-fb-save" type="button" class="mini-btn" style="padding:6px 10px;font-size:12px;background:#0284c7;color:#fff;">LƯU URL</button>
+                        <span id="tr-sync-status" style="font-size:12px;color:#fcd34d;font-weight:700;"></span>
+                    </div>
+                    <div id="tr-msg" style="min-height:20px;font-size:14px;color:#6ee7b7;font-weight:700;"></div>
+                    <div id="tr-rooms-bar" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+                    <div id="tr-board-list" class="lb-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- cửa sổ tham gia phòng học sinh -->
+        <div id="student-room-modal" class="overlay" style="z-index:35;">
+            <div class="card auth-card" style="width:560px;border-color:#0284c7;">
+                <div class="ai-header">
+                    <h2 class="ai-title" style="color:#bae6fd;">🎓 Vào Phòng Thi Đua (Học Sinh)</h2>
+                    <button id="sr-close-btn" type="button" class="close-btn">ĐÓNG</button>
+                </div>
+                <form id="sr-form">
+                    <div class="field">
+                        <label for="sr-code">Mã phòng</label>
+                        <input id="sr-code" type="text" placeholder="Ví dụ: HOA12A" autocomplete="off" style="text-transform:uppercase;" />
+                    </div>
+                    <div class="field">
+                        <label for="sr-name">Họ và tên</label>
+                        <input id="sr-name" type="text" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="off" />
+                    </div>
+                    <div class="field">
+                        <label for="sr-stt">Số thứ tự / Mã số học sinh</label>
+                        <input id="sr-stt" type="text" placeholder="Ví dụ: 01 hoặc HS01" autocomplete="off" />
+                    </div>
+                    <div id="sr-error" class="auth-error"></div>
+                    <button id="sr-submit" type="submit" class="primary-btn" style="background:#0284c7;border-color:#e0f2fe;">VÀO PHÒNG THI ĐẤU</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- cửa sổ bảng xếp hạng phòng -->
+        <div id="room-board-modal" class="overlay" style="z-index:35;">
+            <div class="card lb-card" style="width:940px;height:590px;border-color:#a855f7;">
+                <div class="ai-header">
+                    <h2 id="rb-title" class="ai-title" style="color:#e9d5ff;">📊 Bảng Điểm Phòng Học</h2>
+                    <button id="rb-close-btn" type="button" class="close-btn">ĐÓNG</button>
+                </div>
+                <div class="ai-input-row" style="margin-bottom:8px;">
+                    <input id="rb-code-input" type="text" placeholder="Nhập Mã phòng để xem bảng điểm..." style="text-transform:uppercase;" />
+                    <button id="rb-search-btn" type="button" class="mini-btn ok" style="padding:10px 18px;font-size:15px;">XEM BẢNG ĐIỂM</button>
+                    <button id="rb-sync-btn" type="button" class="mini-btn" style="padding:10px 14px;font-size:14px;background:#0284c7;color:#fff;">🔄 ĐỒNG BỘ</button>
+                    <button id="rb-lock-btn" type="button" class="mini-btn warn" style="display:none;padding:10px 16px;font-size:14px;"></button>
+                </div>
+                <div id="rb-sync-status" style="min-height:18px;font-size:13px;color:#93c5fd;margin-bottom:4px;font-weight:700;"></div>
+                <div id="rb-notice" style="min-height:20px;font-size:14px;color:#fde047;margin-bottom:8px;font-weight:700;"></div>
+                <div id="rb-list" class="lb-list"></div>
+            </div>
+        </div>
+
+        <!-- hướng dẫn người mới (màn hình chính: giáo viên và học sinh) -->
+        <div id="home-guide-modal" class="overlay" style="z-index:45;background:rgba(2,6,23,0.9);">
+            <div class="card lb-card" style="width:980px;height:610px;border-color:#5eead4;border-radius:24px;padding:20px 26px;">
+                <div class="ai-header" style="margin-bottom:10px;">
+                    <h2 class="ai-title" style="color:#5eead4;font-size:23px;">❓ Hướng Dẫn Người Mới — Chemcraft AI</h2>
+                    <button id="home-guide-close-btn" type="button" class="close-btn">ĐÓNG</button>
+                </div>
+                <div class="tabs" style="margin-bottom:12px;">
+                    <button id="hg-tab-student" type="button" class="tab-btn active" style="font-size:16px;">🎓 Dành cho Học sinh</button>
+                    <button id="hg-tab-teacher" type="button" class="tab-btn" style="font-size:16px;">👩‍🏫 Dành cho Giáo viên</button>
+                </div>
+
+                <!-- Tab học sinh -->
+                <div id="hg-panel-student" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;overflow-y:auto;">
+                    <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:14px;padding:12px 14px;">
+                        <h3 style="margin:0 0 6px;color:#38bdf8;font-size:15px;">1. 🎮 Chơi đơn &amp; Đối kháng 2 người</h3>
+                        <p style="margin:0;color:#e2e8f0;font-size:13px;line-height:1.48;">• <strong>Chơi đơn:</strong> Bấm <strong>▶ BẮT ĐẦU CHƠI</strong> → tạo <strong>Tài khoản Học sinh</strong> (tự động lưu tiến độ trên máy, lần sau bấm <strong>▶ TIẾP TỤC CHƠI</strong>).<br>• <strong>Đối kháng:</strong> Bấm <strong>⚔️ 2 NGƯỜI ĐỐI KHÁNG</strong> để thi đấu 2 bạn trên cùng 1 màn hình!</p>
+                    </div>
+                    <div style="background:#0f172a;border:2px solid #0ea5e9;border-radius:14px;padding:12px 14px;">
+                        <h3 style="margin:0 0 6px;color:#7dd3fc;font-size:15px;">2. 🎓 Vào phòng học sinh &amp; Xem bảng điểm</h3>
+                        <p style="margin:0;color:#e2e8f0;font-size:13px;line-height:1.48;">• Bấm <strong>🎓 VÀO PHÒNG HỌC SINH</strong> → nhập <strong>Mã phòng</strong> giáo viên cung cấp, <strong>Họ tên</strong> và <strong>STT/Mã số</strong> để thi.<br>• Bấm <strong>📊 BẢNG ĐIỂM PHÒNG</strong> và nhập Mã phòng để xem thứ hạng (điểm cao → thấp, ưu tiên nhanh hơn).</p>
+                    </div>
+                    <div style="background:#0f172a;border:2px solid #a855f7;border-radius:14px;padding:12px 14px;">
+                        <h3 style="margin:0 0 6px;color:#c084fc;font-size:15px;">3. 🔬 Cách chơi &amp; Pha chế phản ứng</h3>
+                        <p style="margin:0;color:#e2e8f0;font-size:13px;line-height:1.48;">• Đi nhặt chất lỏng/khí &amp; bấm <strong>⛏️ ĐÀO</strong> ở mỏ quặng rắn.<br>• Vào <strong>Phòng Lab</strong> (mái xanh) → tới Bàn Thí Nghiệm → chọn 2 chất, chỉnh số lượng <strong>+ / −</strong> đúng tỉ lệ mol, bật/tắt <strong>Đèn cồn / H₂SO₄ đặc</strong> rồi bấm <strong>TIẾN HÀNH PHẢN ỨNG</strong>!</p>
+                    </div>
+                    <div style="background:#0f172a;border:2px solid #10b981;border-radius:14px;padding:12px 14px;">
+                        <h3 style="margin:0 0 6px;color:#6ee7b7;font-size:15px;">4. 🗺️ Vị trí tìm chất, Kho báu &amp; Chống lạc</h3>
+                        <p style="margin:0;color:#e2e8f0;font-size:12.5px;line-height:1.45;">• <strong>Gần suối:</strong> H₂, H₂O, I₂, Br₂ · <strong>Đồng bằng:</strong> Chất béo, Glucose, C₂H₅OH · <strong>Rừng:</strong> Cellulose, Tinh bột, Cao su · <strong>Khu Đá/CN:</strong> Cu(OH)₂, S, CH₃COOH, NaOH, Aniline.<br>• Đọc <strong>Thư viện</strong> mở Rương (50–100 Xu) mua Skin/Thuốc tốc chạy. Bấm <strong>🏠 VỀ NHÀ</strong> nếu lạc!</p>
+                    </div>
+                </div>
+
+                <!-- Tab giáo viên -->
+                <div id="hg-panel-teacher" style="display:none;grid-template-columns:1fr 1fr;gap:12px;flex:1;overflow-y:auto;">
+                    <div style="background:#0f172a;border:2px solid #fde047;border-radius:14px;padding:12px 14px;">
+                        <h3 style="margin:0 0 6px;color:#fde047;font-size:15px;">1. 👩‍🏫 Tạo tài khoản GV &amp; Tạo phòng</h3>
+                        <p style="margin:0;color:#e2e8f0;font-size:13px;line-height:1.48;">• Bấm nút <strong>👩‍🏫 Giáo viên (Tài khoản &amp; Phòng)</strong> ở góc trên bên phải → chọn <strong>Tạo tài khoản GV</strong> để lập tài khoản riêng.<br>• Đăng nhập xong, nhập <strong>Mã phòng</strong> (vd: HOA12A), chọn <strong>Số lượt thi</strong>, <strong>Cách tính điểm</strong> rồi bấm <strong>+ TẠO PHÒNG</strong> và gửi mã cho học sinh.</p>
+                    </div>
+                    <div style="background:#0f172a;border:2px solid #c084fc;border-radius:14px;padding:12px 14px;">
+                        <h3 style="margin:0 0 6px;color:#d8b4fe;font-size:15px;">2. 📊 Cách xem điểm &amp; Quản lý phòng</h3>
+                        <p style="margin:0;color:#e2e8f0;font-size:13px;line-height:1.48;">• Trong bảng <strong>Giáo viên</strong>, chọn Mã phòng để xem danh sách học sinh, số lượt làm bài, điểm và thời gian hoàn thành (có nút <strong>Khóa / Mở phòng</strong>).<br>• Hoặc bấm <strong>📊 BẢNG ĐIỂM PHÒNG</strong> ở trang chủ để chiếu bảng xếp hạng lên màn hình lớp!</p>
+                    </div>
+                    <div style="background:#0f172a;border:2px solid #fb923c;border-radius:14px;padding:12px 14px;">
+                        <h3 style="margin:0 0 6px;color:#fdba74;font-size:15px;">3. 🎮 Chơi đơn &amp; Tổ chức Đối kháng</h3>
+                        <p style="margin:0;color:#e2e8f0;font-size:13px;line-height:1.48;">• <strong>Chơi đơn:</strong> Bấm <strong>▶ BẮT ĐẦU CHƠI</strong> để trải nghiệm trước các phản ứng SGK Lớp 12.<br>• <strong>Đối kháng:</strong> Bấm <strong>⚔️ 2 NGƯỜI ĐỐI KHÁNG</strong> để mời 2 học sinh lên bảng/máy tính thi đua trực tiếp trong 1 màn hình!</p>
+                    </div>
+                    <div style="background:#0f172a;border:2px solid #10b981;border-radius:14px;padding:12px 14px;">
+                        <h3 style="margin:0 0 6px;color:#6ee7b7;font-size:15px;">4. 🔬 Cách chơi &amp; Điều hành trong game</h3>
+                        <p style="margin:0;color:#e2e8f0;font-size:13px;line-height:1.48;">• Thu thập chất / đào mỏ quặng → vào <strong>Phòng Lab</strong> chọn chất, cân bằng tỉ lệ <strong>+ / −</strong>, bật <strong>Đèn cồn / H₂SO₄</strong> để quan sát hiện tượng, phương trình &amp; bản chất.<br>• Hỗ trợ <strong>Trợ lý AI</strong> giải đáp câu hỏi và <strong>Thư viện Trường</strong> (7 trang chuẩn Chương 1–4).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button id="vkb-toggle-btn" type="button" aria-label="Mở bàn phím ảo"
+            style="position:absolute;right:18px;bottom:18px;z-index:59;padding:9px 13px;background:#075985;color:#fff;border:2px solid #7dd3fc;font-weight:800;cursor:pointer;">⌨️ BÀN PHÍM</button>
+
+        <!-- bàn phím ảo nổi theo chiều ngang -->
+        <div id="virtual-kb" aria-label="Bàn phím nổi theo chiều game">
+            <div class="vkb-top">
+                <span style="font-size:13px;color:#38bdf8;font-weight:700;">⌨️ BÀN PHÍM NỔI</span>
+                <span id="vkb-preview"></span>
+                <button id="vkb-close-btn" type="button" class="mini-btn" style="background:#ef4444;color:#fff;padding:4px 10px;font-size:13px;">ẨN</button>
+            </div>
+            <div id="vkb-keys"></div>
+        </div>
+    </div>
+
+    <script>
+        function fitLandscapeStage() {
+            var stage = document.getElementById('landscape-stage');
+            if (!stage) return;
+            var vw = window.innerWidth;
+            var vh = window.innerHeight;
+            if (vh > vw) {
+                // Portrait phone: rotate 90deg to fill the full mobile screen
+                var scale = Math.min(vw / 720, vh / 1280);
+                stage.style.transform = 'rotate(90deg) scale(' + scale + ')';
+                window.__STAGE_ROTATED__ = true;
+            } else {
+                // Landscape desktop/tablet: upright 0deg
+                var scale = Math.min(vw / 1280, vh / 720);
+                stage.style.transform = 'scale(' + scale + ')';
+                window.__STAGE_ROTATED__ = false;
+            }
+        }
+        window.addEventListener('resize', fitLandscapeStage);
+        fitLandscapeStage();
+    </script>
+    <script type="module" src="./game.js"></script>
+</body>
+</html>

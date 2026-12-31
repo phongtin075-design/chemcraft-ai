@@ -1,0 +1,97 @@
+
+
+{
+ "_note":"VAI TRÒ FILE: asset_map.json (Bảng ánh xạ tài nguyên hình ảnh & âm thanh), Ánh xạ mã định danh sprite (nhân vật nam/nữ, quái Slime, các loại cây, công trình, Phòng Lab/Thư viện/Trạm Y tế, bình phản ứng, 10 bộ skin nhân vật) và nhạc nền, (bgm_cheerful) tới đường dẫn URL lưu trữ trên CDN.", 
+  "player_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/9d8710deb09f469e9d965baf0c9500ee.webp",
+    "type": "image"
+  },
+  "player_female_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/add4283275a543f0988cb818992e15ce.webp",
+    "type": "image"
+  },
+  "monster_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/eafb79da02f24c4b928797514fa8bb2d.webp",
+    "type": "image"
+  },
+  "tree_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/f257c7a07f2b408db578159c36252ba0.webp",
+    "type": "image"
+  },
+  "house_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/704f927a41164bb1bd668238ca2d7372.webp",
+    "type": "image"
+  },
+  "flask_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/96689d42074f483c88032395f2f17b99.webp",
+    "type": "image"
+  },
+  "bgm_cheerful": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/sounds/uploaded/b36071d9af244e47937a59d943426ccf.mp3",
+    "type": "audio"
+  },
+  "skin_bunny_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/708e0e1fec9e49fcb247b6a681e242b1.webp",
+    "type": "image"
+  },
+  "skin_cat_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/9c95ce28624e497c8c70c2f3d972a771.webp",
+    "type": "image"
+  },
+  "skin_frog_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/ec158d038ca34beabfe3f20ebfabf87d.webp",
+    "type": "image"
+  },
+  "skin_wizard_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/c6c58e2edf0c422d92fa14c1cc0f7069.webp",
+    "type": "image"
+  },
+  "skin_panda_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/fd5b1040cda44cfe9bf3be4f1fd08cb6.webp",
+    "type": "image"
+  },
+  "skin_royal_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/27ae72e3fecb4217a5aad34c0d109b9f.webp",
+    "type": "image"
+  },
+  "skin_fox_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/a51a5a2f955f47c48502f882fbbcd9a8.webp",
+    "type": "image"
+  },
+  "skin_dino_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/cc2ba2939fc44182bf8aeab808845ecd.webp",
+    "type": "image"
+  },
+  "skin_unicorn_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/74209884a1b1489281abb747598efa79.webp",
+    "type": "image"
+  },
+  "skin_cyber_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/be0ad138f4c34f9f99757ad983a70ccf.webp",
+    "type": "image"
+  },
+  "lab_building_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/3f4e904ab75d4567a046018d052fbf24.webp",
+    "type": "image"
+  },
+  "school_library_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/1a8b4fb908ff496a93372e9086620fad.webp",
+    "type": "image"
+  },
+  "medic_building_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/d50ddfc8bada452da3b6ea6d48ccf7db.webp",
+    "type": "image"
+  },
+  "pine_tree_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/58a5a9d6434f40b19c1ec1eef4dd2eac.webp",
+    "type": "image"
+  },
+  "oak_tree_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/fb6188fa5fc14afe891f8cc23a8ce873.webp",
+    "type": "image"
+  },
+  "blossom_tree_sprite": {
+    "url": "https://d2oir5eh8rty2e.cloudfront.net/assets/images/344217dbe09c484b9ab4ba6177784749.webp",
+    "type": "image"
+  }
+}
